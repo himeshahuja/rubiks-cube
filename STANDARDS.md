@@ -177,11 +177,12 @@ Checked against this standard on 2026-12-18.
 
 - **Name:** `rubiks-cube` / Rubik's Cube everywhere.
 - **Stack and deploy:** React + TypeScript + Vite, Vitest, `deploy.yml`.
-- **Design:** Cardstock & Forest via `src/design/`. The sticker colours are content and stay; the cube body is forest-deep and everything around it follows DESIGN.md. The spark is the Solved tag.
+- **Design:** Cardstock & Forest via `src/design/`. The sticker colours are content and stay; the cube body is forest-deep and everything around it follows DESIGN.md. The spark is the move the solver is making, and the Solved tag once it is done.
 - **Favicon:** `public/favicon.svg`, redrawn to section 3.
-- **Demo GIF:** `docs/demo.gif` turns four faces, orbits the view and undoes them back to Solved.
+- **Demo GIF:** `docs/demo.gif` turns three layers by dragging, scrambles, and plays the solver's solution back to Solved.
 - **README:** follows the section 5 template.
-- **Tests:** `tests/cube.test.ts` checks the cube model in `src/cube/model.ts` (there is no solver to test).
+- **Tests:** `tests/cube.test.ts` checks the cube model, `tests/notation.test.ts` the drag-to-notation mapping, and `tests/solver.test.ts` the two-phase solver.
+- **AI:** Kociemba two-phase solver in a Web Worker, shown as phase 1 / phase 2 move chips with the current move as the spark.
 
 **To do**
 

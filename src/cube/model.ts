@@ -19,6 +19,44 @@ export const FACES: Record<Face, { axis: Axis; layer: 1 | -1; color: number }> =
 };
 export const FACE_NAMES = Object.keys(FACES) as Face[];
 
+/** The middle slices: M turns like L, E like D, S like F. */
+export type Slice = 'M' | 'E' | 'S';
+export const SLICES: Record<Slice, { axis: Axis; follows: Face }> = {
+  M: { axis: 'x', follows: 'L' },
+  E: { axis: 'y', follows: 'D' },
+  S: { axis: 'z', follows: 'F' },
+};
+export type Layer = Face | Slice;
+
+/** The angle a quarter turn of a layer ends at: clockwise as seen from its face (or, for a slice, the face it follows). */
+export function turnAngle(layer: Layer, prime: boolean) {
+  const f = FACES[layer in SLICES ? SLICES[layer as Slice].follows : (layer as Face)];
+  // Clockwise as seen from outside the face is a negative rotation about its outward normal.
+  return ((prime ? 1 : -1) * f.layer * Math.PI) / 2;
+}
+
+/** The layer that turns about `axis` at coordinate `at` (-1, 0 or 1), and whether a turn by `angle` is its prime. */
+export function layerAt(axis: Axis, at: number, angle: number): { layer: Layer; prime: boolean } {
+  const layer = (at === 0
+    ? (Object.keys(SLICES) as Slice[]).find((k) => SLICES[k].axis === axis)
+    : FACE_NAMES.find((k) => FACES[k].axis === axis && FACES[k].layer === at))!;
+  return { layer, prime: Math.sign(angle) !== Math.sign(turnAngle(layer, false)) };
+}
+
+// Where each sticker of the solver's facelet string sits: for every face, the
+// cubie in each of the nine places (read row by row as in the standard net) and
+// the face's outward normal.
+type V = [number, number, number];
+const NET: Record<Face, { normal: V; at: (r: number, c: number) => V }> = {
+  U: { normal: [0, 1, 0], at: (r, c) => [c - 1, 1, r - 1] },
+  R: { normal: [1, 0, 0], at: (r, c) => [1, 1 - r, 1 - c] },
+  F: { normal: [0, 0, 1], at: (r, c) => [c - 1, 1 - r, 1] },
+  D: { normal: [0, -1, 0], at: (r, c) => [c - 1, -1, 1 - r] },
+  L: { normal: [-1, 0, 0], at: (r, c) => [-1, 1 - r, c - 1] },
+  B: { normal: [0, 0, -1], at: (r, c) => [1 - c, 1 - r, -1] },
+};
+const NET_ORDER: Face[] = ['U', 'R', 'F', 'D', 'L', 'B'];
+
 const NORMALS: Record<Axis, [THREE.Vector3, THREE.Euler]> = {
   x: [new THREE.Vector3(1, 0, 0), new THREE.Euler(0, Math.PI / 2, 0)],
   y: [new THREE.Vector3(0, 1, 0), new THREE.Euler(-Math.PI / 2, 0, 0)],
@@ -69,18 +107,22 @@ export class CubeModel {
     }
   }
 
-  /** Gathers the nine cubies of a face's layer under a new pivot, ready to rotate. */
-  beginTurn(face: Face, prime: boolean): LayerTurn {
-    const f = FACES[face];
+  /** Gathers the nine cubies of a layer under a new pivot, ready to rotate. */
+  beginTurn(layer: Layer, prime: boolean): LayerTurn {
+    const axis = layer in SLICES ? SLICES[layer as Slice].axis : FACES[layer as Face].axis;
+    const at = layer in SLICES ? 0 : FACES[layer as Face].layer;
+    return this.beginLayer(axis, at, turnAngle(layer, prime));
+  }
+
+  /** Gathers the cubies whose `axis` coordinate is `at` under a new pivot. */
+  beginLayer(axis: Axis, at: number, target: number): LayerTurn {
     const pivot = new THREE.Object3D();
     this.root.add(pivot);
     for (const cubie of [...this.root.children]) {
       if (cubie === pivot) continue;
-      if (Math.round(cubie.position[f.axis]) === f.layer) pivot.attach(cubie);
+      if (Math.round(cubie.position[axis]) === at) pivot.attach(cubie);
     }
-    // Clockwise as seen from outside the face is a negative rotation about its outward normal.
-    const target = ((prime ? 1 : -1) * f.layer * Math.PI) / 2;
-    return { pivot, axis: f.axis, target };
+    return { pivot, axis, target };
   }
 
   /** Finishes a turn at its target, hands the cubies back and snaps them to the lattice. */
@@ -100,8 +142,23 @@ export class CubeModel {
   }
 
   /** A whole turn at once, with no animation. */
-  turn(face: Face, prime = false) {
-    this.endTurn(this.beginTurn(face, prime));
+  turn(layer: Layer, prime = false) {
+    this.endTurn(this.beginTurn(layer, prime));
+  }
+
+  /**
+   * The cube as the solver reads it: 54 letters in the order U R F D L B, each
+   * naming the face position whose centre has that sticker's colour. Reading by
+   * the centres means a turned middle slice is just a turned cube.
+   */
+  facelets(): string {
+    const read = (face: Face, r: number, c: number) =>
+      this.stickerAt(new THREE.Vector3(...NET[face].at(r, c)), new THREE.Vector3(...NET[face].normal))!;
+    const byColour = {} as Record<Face, Face>;
+    for (const face of NET_ORDER) byColour[read(face, 1, 1)] = face;
+    let s = '';
+    for (const face of NET_ORDER) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) s += byColour[read(face, r, c)];
+    return s;
   }
 
   /** Solved when every sticker facing the same way belongs to the same face. */
