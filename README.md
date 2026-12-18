@@ -31,4 +31,4 @@ npm run build   # production build in dist/
 - `src/cube/CubeScene.ts`: the Three.js scene, turn queue and camera
 - `src/App.tsx`: the buttons and status around it
 
-Every push to `main` builds the site and publishes it to GitHub Pages.
+Every push to `master` builds the site and publishes it to GitHub Pages.
