@@ -1,63 +1,34 @@
-# Rubik's Cube JavaFX App
+# Rubik's Cube
 
-A fully interactive 3D Rubik's Cube simulator built with JavaFX.  
-Rotate, scramble, and reset the cube with smooth animations and a modern UI.
+A 3D Rubik's Cube to turn, scramble and solve in the browser, drawn with Three.js.
 
-**▶ Try it in your browser:** https://himeshahuja.github.io/rubiks-cube/ (a Three.js port of the JavaFX app, in [`web/`](web/))
+**Try it:** https://himeshahuja.github.io/rubiks-cube/
 
-![Screen Recording 2025-07-14 at 4 11 37 PM (2)](https://github.com/user-attachments/assets/e6224323-116e-4e9f-8594-a129bc64d4d7)
+## What you can do
 
-## Requirements
+| Control | Action |
+|---|---|
+| 🎲 Scramble | 20 random turns, animated |
+| 🔄 Reset | back to solved |
+| F R U B L D (buttons or keys) | turn a face clockwise |
+| F' R' U' … (or Shift + key) | turn it counter-clockwise |
+| Drag, + / −, ⤾ | orbit, zoom, reset the view |
 
-- Java 11 or higher
-- JavaFX SDK (OpenJFX)
+The move counter tracks your turns after a scramble, and the cube knows when it's solved again.
 
-## Features
+## How it works
 
-- **3D Rubik's Cube**: Rotate any face in both directions.
-- **Scramble**: Randomizes the cube with visible, animated moves.
-- **Reset**: Instantly returns the cube to the solved state.
-- **Camera Controls**: Zoom in/out and reset the view.
-- **Modern UI**: Clean, responsive buttons with icons and hover effects.
+Each of the 27 cubies is its own mesh. A turn gathers the nine cubies in that layer under a pivot, rotates the pivot 90° over 300 ms, then hands them back to the cube and snaps their positions and rotations to whole numbers so rounding errors never build up. The cube is solved when every sticker facing the same way shows the same colour.
 
-## Project Structure
+## Development
 
-```
-Rubix/
-├── RubiksCubeMain.java
-├── RubiksCube3DApp.java
-├── RubiksCubeMain.java
-├── RubiksSide.java
-├── Util/
-│   ├── UIUtil.java
-│   └── InteractionUtil.java
-│   └── ColorUtil.java
-│   └── LightingUtil.java
+```sh
+npm install
+npm run dev     # local dev server
+npm run build   # production build in dist/
 ```
 
-## How to Run
+- `src/cube/CubeScene.ts`: the Three.js scene, turn queue and camera
+- `src/App.tsx`: the buttons and status around it
 
-1. **Clone the repository:**
-    ```sh
-    git clone https://github.com/himeshahuja/rubiks-cube.git
-    cd Rubiks
-    ```
-    
-2. **Open in your IDE** (e.g., VS Code or IntelliJ).
-
-3. **Run the main class** (usually `RubiksCubeMain.java` or similar).
-
-4. **Enjoy!**
-
-## How to Play
-
-| Button/Icon | Action                |
-|-------------|-----------------------|
-| 🎲          | Scramble the cube     |
-| 🔄          | Reset the cube        |
-| ⤾           | Reset camera/view     |
-| + / -       | Zoom in/out           |
-| F, R, U...  | Rotate faces          |
-| F', R', U'  | Rotate faces (reverse)|
-
-*Happy cubing!*
+Every push to `main` builds the site and publishes it to GitHub Pages.
