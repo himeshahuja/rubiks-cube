@@ -1,89 +1,95 @@
-:root {
-  --bg: #0d0f14;
-  --panel: rgba(22, 25, 33, 0.82);
-  --border: rgba(255, 255, 255, 0.08);
-  --text: #e8eaef;
-  --muted: #8a91a3;
-  --accent: #7dd3fc;
-}
+/* Rubik's Cube layout on top of the Cardstock & Forest design system
+   (src/design). The cube's sticker colours are content; everything around it
+   takes its colours, radius and fonts from tokens.css. */
+
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; }
-body {
-  background: radial-gradient(1200px 800px at 50% 40%, #1a1e29 0%, var(--bg) 70%);
-  color: var(--text);
-  font: 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  user-select: none;
-  -webkit-user-select: none;
-}
+html, body { height: 100%; overflow: hidden; }
+body { user-select: none; -webkit-user-select: none; }
+h1, p { margin: 0; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.paper { position: fixed; inset: 0; }
 canvas { display: block; touch-action: none; }
-.stage { position: fixed; inset: 0; }
+.stage { position: absolute; inset: 0; }
 
 .panel {
-  position: fixed;
-  background: var(--panel);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 10px;
+  position: absolute;
+  z-index: 2;
+  padding: 12px;
+  background: var(--cardstock);
+  border: 1px solid var(--hairline);
+  border-bottom: 6px solid var(--cardstock-deep);
+  border-radius: var(--radius);
+  box-shadow: 0 22px 30px -18px rgba(0, 0, 0, .55);
 }
-.top-left { top: 16px; left: 16px; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
-.top-left h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-.stats { color: var(--muted); font-variant-numeric: tabular-nums; }
-.stats .solved { color: #4ade80; }
-.row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Title card ------------------------------------------------------------------ */
+
+.top-left { top: 24px; left: 24px; display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.top-left .label { color: var(--ink-soft); }
+.top-left h1 { margin-top: -4px; font-size: 44px; font-weight: 200; line-height: 1.05; letter-spacing: -.02em; }
+.row { display: flex; gap: 8px; }
+.row .btn { flex: 1; }
+.btn--secondary:hover { background: var(--cardstock-deep); }
+.stats { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--hairline); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* Move pad and view controls ------------------------------------------------- */
 
 .moves {
-  bottom: 16px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 6px;
 }
-.view { bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px; }
+.view { bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 6px; }
 
-button {
-  min-width: 44px;
-  height: 40px;
+.moves button, .view button {
+  min-width: 48px;
+  height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: 400 15px var(--mono);
   cursor: pointer;
-  transition: background 120ms, border-color 120ms, transform 80ms;
+  transition: background-color .18s ease-out, color .18s ease-out;
 }
-button:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.16); }
-button:active { transform: scale(0.96); }
-button.wide { font-weight: 500; }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.view button { font-family: var(--font); font-size: 20px; font-weight: 300; }
+.moves button:hover, .view button:hover { background: var(--cardstock-deep); }
+.moves button:active, .view button:active { background: var(--forest); color: var(--on-forest); }
+
+/* Keyboard hint ---------------------------------------------------------------- */
 
 .hint {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  color: var(--muted);
-  font-size: 12.5px;
+  position: absolute;
+  z-index: 2;
+  top: 28px;
+  right: 28px;
+  color: var(--ink-soft);
+  font-size: 14px;
   text-align: right;
-  line-height: 1.6;
+  line-height: 2;
 }
 kbd {
-  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-  padding: 2px 5px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text);
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 5px;
+  border: 1px solid var(--ink);
+  border-bottom-width: 2px;
+  border-radius: var(--radius);
+  background: var(--cardstock-light);
+  color: var(--ink);
+  font: 400 12px/1.4 var(--mono);
+  text-align: center;
 }
 
 @media (max-width: 640px) {
   .hint { display: none; }
-  .moves { left: 8px; right: 8px; transform: none; bottom: 8px; }
+  .top-left { top: 12px; left: 12px; right: 12px; padding: 16px; gap: 12px; }
+  .top-left h1 { font-size: 34px; }
+  .moves { left: 12px; right: 12px; bottom: 12px; transform: none; padding: 8px; }
   .moves button { min-width: 0; padding: 0; }
-  .view { bottom: auto; top: 16px; right: 8px; }
-  .top-left { left: 8px; top: 8px; }
+  .view { bottom: auto; top: 250px; right: 12px; padding: 8px; }
 }
-  

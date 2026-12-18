@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { type CubeStatus, type Face, CubeScene, FACES } from './cube/CubeScene';
+import { Button, Paper, Tag } from './design';
 
 const PAD: string[] = ['F', 'R', 'U', 'B', 'L', 'D', "F'", "R'", "U'", "B'", "L'", "D'"];
 
@@ -25,18 +26,21 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    <Paper>
       <div className="stage" ref={host} />
 
       <div className="panel top-left">
+        <p className="label"><span className="label__mark" />Three.js</p>
         <h1>Rubik's Cube</h1>
         <div className="row">
-          <button className="wide" onClick={() => cube.current?.scramble()}>🎲 Scramble</button>
-          <button className="wide" onClick={() => cube.current?.reset()}>🔄 Reset</button>
+          <Button type="button" onClick={() => cube.current?.scramble()}>Scramble</Button>
+          <Button type="button" variant="secondary" onClick={() => cube.current?.reset()}>Reset</Button>
         </div>
-        <div className="stats">
-          <span>{status.moves} move{status.moves === 1 ? '' : 's'}</span> ·{' '}
-          <span className={status.solved && status.moves > 0 ? 'solved' : ''}>{status.solved ? 'Solved' : 'Scrambled'}</span>
+        <div className="stats" aria-live="polite">
+          <span>{status.moves} move{status.moves === 1 ? '' : 's'}</span>
+          {status.solved && status.moves > 0
+            ? <Tag variant="new">Solved</Tag>
+            : <Tag variant={status.solved ? 'outline' : 'archive'}>{status.solved ? 'Solved' : 'Scrambled'}</Tag>}
         </div>
       </div>
 
@@ -47,15 +51,15 @@ export default function App() {
 
       <div className="panel moves">
         {PAD.map((label) => (
-          <button key={label} onClick={() => cube.current?.turn(label[0] as Face, label.endsWith("'"))}>{label}</button>
+          <button key={label} type="button" onClick={() => cube.current?.turn(label[0] as Face, label.endsWith("'"))}>{label}</button>
         ))}
       </div>
 
       <div className="panel view">
-        <button aria-label="Zoom in" onClick={() => cube.current?.zoom(0.88)}>+</button>
-        <button aria-label="Zoom out" onClick={() => cube.current?.zoom(1 / 0.88)}>−</button>
-        <button aria-label="Reset view" onClick={() => cube.current?.resetView()}>⤾</button>
+        <button type="button" aria-label="Zoom in" onClick={() => cube.current?.zoom(0.88)}>+</button>
+        <button type="button" aria-label="Zoom out" onClick={() => cube.current?.zoom(1 / 0.88)}>−</button>
+        <button type="button" aria-label="Reset view" onClick={() => cube.current?.resetView()}>⤾</button>
       </div>
-    </>
+    </Paper>
   );
 }

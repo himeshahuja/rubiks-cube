@@ -160,12 +160,13 @@ Checked against this standard on 2026-12-18.
 **Already standard**
 
 - **Name:** `rubiks-cube` / Rubik's Cube everywhere.
-- **Deploy:** React + TypeScript + Vite, `deploy.yml`.
+- **Stack and deploy:** React + TypeScript + Vite, Vitest, `deploy.yml`.
+- **Design:** Cardstock & Forest via `src/design/`. The sticker colours are content and stay; the cube body is forest-deep and everything around it follows DESIGN.md. The spark is the Solved tag.
+- **Favicon:** `public/favicon.svg`, redrawn to section 3.
+- **Demo GIF:** `docs/demo.gif` turns four faces, orbits the view and undoes them back to Solved.
+- **README:** follows the section 5 template.
+- **Tests:** `tests/cube.test.ts` checks the cube model in `src/cube/model.ts` (there is no solver to test).
 
 **To do**
 
-- [ ] **Design:** not yet on Cardstock & Forest. It uses its own palette and system fonts. There is no `src/design/` folder and the app is not wrapped in `<Paper>`. The cube's sticker colours are content, not UI, and can stay; everything around the cube follows DESIGN.md.
-- [ ] **Tests:** there is no `tests/` folder. Add Vitest tests for the cube model and solver.
-- [ ] **Favicon:** `public/favicon.svg` exists; redraw it to section 3.
-- [ ] **Demo GIF:** none. Add `docs/demo.gif`.
-- [ ] **README:** sections are What you can do / How it works / Development. Rename to Usage / Implementation / Development and add the header.
+- Nothing outstanding.
